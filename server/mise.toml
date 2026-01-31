@@ -1,0 +1,28 @@
+[env]
+PGDATABASE = "opaque_demo_dev"
+PGUSER = "postgres"
+PGPASSWORD = "postgres"
+PGHOST = "localhost"
+DATABASE_URL = "postgres://postgres:postgres@localhost:5432/{{ env.PGDATABASE }}"
+GOOSE_DBSTRING = "{{ env.DATABASE_URL }}"
+GOOSE_DRIVER = "postgres"
+GOOSE_MIGRATION_DIR = "db/migrations"
+
+[tasks."db:seed"]
+run = "cd db/seeds && go run ."
+
+[tasks."db:setup"]
+run = """
+#!/usr/bin/env -S bash -euo pipefail
+
+createdb $PGDATABASE || true
+goose up
+"""
+
+[tasks."db:reset"]
+run = """
+#!/usr/bin/env -S bash -euo pipefail
+
+dropdb $PGDATABASE
+mise r db:setup
+"""
