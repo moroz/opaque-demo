@@ -8,6 +8,12 @@ import (
 )
 
 func main() {
-	r := handlers.Router()
+	opaqueServer, err := config.DefaultOpaqueServer()
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	r := handlers.Router(opaqueServer)
+
 	log.Fatal(r.Start(config.ListenOn))
 }
